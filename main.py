@@ -25,13 +25,13 @@ class Patient(BaseModel):
     @computed_field
     @property
     def verdict(self) -> str:
-
-        if self.bmi < 18.5:
+        bmi = self.bmi
+        if bmi < 18.5:
             return 'Underweight'
-        elif self.bmi < 25:
+        elif bmi < 25:
             return 'Normal'
-        elif self.bmi < 30:
-            return 'Normal'
+        elif bmi < 30:
+            return 'Overweight'
         else:
             return 'Obese'
         
@@ -78,23 +78,21 @@ def view_patient(patient_id: str = Path(..., description='ID of the patient in t
         return data[patient_id]
     raise HTTPException(status_code=404, detail='Patient not found')
 
-@app.get('/sort')
+@app.get("/sort")
 def sort_patients(sort_by: str = Query(..., description='Sort on the basis of height, weight or bmi'), order: str = Query('asc', description='sort in asc or desc order')):
+    fields = ['height', 'weight', 'bmi']
+    orders = ['asc', 'desc']
 
-    valid_fields = ['height', 'weight', 'bmi']
-
-    if sort_by not in valid_fields:
-        raise HTTPException(status_code=400, detail=f'Invalid field select from {valid_fields}')
+    sort_by = sort_by.lower()
+    order = order.lower()
     
-    if order not in ['asc', 'desc']:
-        raise HTTPException(status_code=400, detail='Invalid order select between asc and desc')
+    if sort_by not in fields:
+        raise HTTPException(status_code=400, detail=f"Invalid sort_by field. Must be one of {fields}")
+    if order not in orders:
+        raise HTTPException(status_code=400, detail=f"Invalid order. Must be one of {orders}")
     
     data = load_data()
-
-    sort_order = True if order=='desc' else False
-
-    sorted_data = sorted(data.values(), key=lambda x: x.get(sort_by, 0), reverse=sort_order)
-
+    sorted_data = sorted(data.values(), key=lambda x: x[sort_by], reverse=(order=='desc'))
     return sorted_data
 
 @app.post('/create')
