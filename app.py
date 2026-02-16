@@ -5,7 +5,7 @@ from typing import Literal, Annotated
 import pickle
 import pandas as pd
 
-# import the ml model
+# import the ml model nach beta
 with open('model.pkl', 'rb') as f:
     model = pickle.load(f)
 
@@ -84,6 +84,7 @@ def predict_premium(data: UserInput):
     prediction = model.predict(input_df)[0]
 
     return JSONResponse(status_code=200, content={'predicted_category': prediction})
+
 
 
 
